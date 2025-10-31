@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kharcha Tracker - By Amol Patil</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding-bottom: 70px;
+            min-height: 100vh;
+        }
+        .header {
+            background: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            margin: 0;
+            color: #667eea;
+            font-size: 1.5em;
+        }
+        .header p {
+            margin: 5px 0 0 0;
+            color: #666;
+            font-size: 0.9em;
+        }
+        .container {
+            padding: 15px;
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .stat {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .stat-label {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        .stat-value.income { color: #10b981; }
+        .stat-value.expense { color: #ef4444; }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-success { background: #10b981; color: white; }
+        .btn-danger { background: #ef4444; color: white; }
+        .type-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .type-tab {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            cursor: pointer;
+            background: white;
+        }
+        .type-tab.active-income {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+        .type-tab.active-expense {
+            background: #ef4444;
+            color: white;
+            border-color: #ef4444;
+        }
+        .list-item {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .list-item.income { border-left-color: #10b981; }
+        .list-item.expense { border-left-color: #ef4444; }
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        .list-title {
+            font-weight: bold;
+            color: #333;
+        }
+        .list-amount {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        .list-amount.income { color: #10b981; }
+        .list-amount.expense { color: #ef4444; }
+        .list-note {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 3px;
+        }
+        .list-date {
+            font-size: 0.75em;
+            color: #999;
+        }
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+        .nav-item {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: white;
+            font-size: 0.75em;
+            color: #999;
+        }
+        .nav-item.active {
+            color: #667eea;
+            font-weight: bold;
+        }
+        .nav-icon {
+            font-size: 1.8em;
+            display: block;
+            margin-bottom: 3px;
+        }
+        .page { display: none; }
+        .page.active { display: block; }
+        .loan-item {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #f59e0b;
+        }
+        .loan-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        .loan-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #333;
+        }
+        .loan-actions button {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            margin-left: 5px;
+            font-size: 0.8em;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .loan-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .loan-detail {
+            background: white;
+            padding: 8px;
+            border-radius: 6px;
+        }
+        .loan-detail-label {
+            font-size: 0.75em;
+            color: #666;
+        }
+        .loan-detail-value {
+            font-weight: bold;
+            color: #333;
+            margin-top: 3px;
+        }
+        .progress-bar {
+            height: 25px;
+            background: #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #059669);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8em;
+            font-weight: bold;
+            transition: width 0.3s;
+        }
+        .empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+        .empty-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+        .creator {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            margin: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        .creator-title {
+            font-size: 0.8em;
+            color: #999;
+            margin-bottom: 5px;
+        }
+        .creator-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>💰 Kharcha Tracker Pro</h1>
+        <p id="dateDisplay"></p>
+    </div>
+
+    <div id="homePage" class="page active">
+        <div class="container">
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">📈 आज की कमाई</div>
+                    <div class="stat-value income" id="todayIncome">₹0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">📉 आज का खर्च</div>
+                    <div class="stat-value expense" id="todayExpense">₹0</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="type-tabs">
+                    <div class="type-tab active-income" id="incomeTab" onclick="selectType('income')">➕ कमाई</div>
+                    <div class="type-tab" id="expenseTab" onclick="selectType('expense')">➖ खर्च</div>
+                </div>
+
+                <div class="form-group">
+                    <label>💵 राशि (₹)</label>
+                    <input type="number" id="amount" placeholder="राशि दर्ज करें">
+                </div>
+
+                <div class="form-group">
+                    <label>📁 Category</label>
+                    <select id="category">
+                        <option value="Food">🍔 खाना-पीना</option>
+                        <option value="Transport">🚗 यातायात</option>
+                        <option value="Shopping">🛍️ शॉपिंग</option>
+                        <option value="Bills">💡 बिल</option>
+                        <option value="Health">🏥 स्वास्थ्य</option>
+                        <option value="Entertainment">🎬 मनोरंजन</option>
+                        <option value="Salary">💼 सैलरी</option>
+                        <option value="Other">➕ अन्य</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>📝 Note</label>
+                    <input type="text" id="note" placeholder="कुछ लिखें...">
+                </div>
+
+                <button class="btn btn-primary" onclick="addTransaction()">💾 Save</button>
+            </div>
+
+            <div class="card">
+                <h3 style="margin: 0 0 15px 0; color: #333;">📜 Recent Transactions</h3>
+                <div id="recentList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="loanPage" class="page">
+        <div class="container">
+            <div class="card">
+                <h3 style="margin: 0 0 15px 0; color: #333;">💳 Add Loan/EMI</h3>
+                
+                <div class="form-group">
+                    <label>👤 Name</label>
+                    <input type="text" id="loanName" placeholder="किससे लिया/दिया">
+                </div>
+
+                <div class="form-group">
+                    <label>💰 Total Amount (₹)</label>
+                    <input type="number" id="loanAmount" placeholder="कुल राशि">
+                </div>
+
+                <div class="form-group">
+                    <label>📅 EMI (₹)</label>
+                    <input type="number" id="loanEmi" placeholder="महीने की किस्त">
+                </div>
+
+                <div class="form-group">
+                    <label>💳 Type</label>
+                    <select id="loanType">
+                        <option value="give">देना है (To Give)</option>
+                        <option value="receive">लेना है (To Receive)</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary" onclick="addLoan()">💾 Add Loan</button>
+            </div>
+
+            <div class="card">
+                <h3 style="margin: 0 0 15px 0; color: #333;">💳 देना है</h3>
+                <div id="giveList"></div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin: 0 0 15px 0; color: #333;">💰 लेना है</h3>
+                <div id="receiveList"></div>
+            </div>
+
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="color: #666;">कुल देना है:</span>
+                    <strong id="totalGive" style="color: #ef4444;">₹0</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="color: #666;">कुल लेना है:</span>
+                    <strong id="totalReceive" style="color: #10b981;">₹0</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding-top: 10px; border-top: 2px solid #ddd; font-size: 1.1em;">
+                    <strong style="color: #333;">Net Balance:</strong>
+                    <strong id="netBalance">₹0</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="historyPage" class="page">
+        <div class="container">
+            <div class="card">
+                <h3 style="margin: 0 0 15px 0; color: #333;">📜 All Transactions</h3>
+                <div id="historyList"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="settingsPage" class="page">
+        <div class="container">
+            <div class="card">
+                <h3 style="margin: 0 0 15px 0; color: #333;">⚙️ Settings</h3>
+                
+                <button class="btn btn-success" onclick="shareData()">📱 Share via WhatsApp</button>
+                <button class="btn btn-danger" onclick="clearData()">🗑️ Clear All Data</button>
+
+                <div style="margin-top: 20px; padding: 15px; background: #f3f4f6; border-radius: 10px; font-size: 0.85em; color: #666;">
+                    <strong>ℹ️ About:</strong><br>
+                    Kharcha Tracker Pro v2.1<br>
+                    Expense & Loan Manager<br>
+                    Data stored on device
+                </div>
+            </div>
+
+            <div class="creator">
+                <div class="creator-title">✨ Created By</div>
+                <div class="creator-name">Amol Patil</div>
+                <div style="font-size: 0.75em; color: #666; margin-top: 5px;">🚀 Developer & Designer</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <button class="nav-item active" onclick="showPage('home')">
+            <span class="nav-icon">🏠</span>Home
+        </button>
+        <button class="nav-item" onclick="showPage('loan')">
+            <span class="nav-icon">💳</span>Loan
+        </button>
+        <button class="nav-item" onclick="showPage('history')">
+            <span class="nav-icon">📜</span>History
+        </button>
+        <button class="nav-item" onclick="showPage('settings')">
+            <span class="nav-icon">⚙️</span>Settings
+        </button>
+    </div>
+
+    <script>
+        let currentType = 'income';
+        let transactions = [];
+        let loans = [];
+
+        function init() {
+            loadData();
+            updateDate();
+            updateUI();
+        }
+
+        function loadData() {
+            const t = localStorage.getItem('trans');
+            if (t) transactions = JSON.parse(t);
+            const l = localStorage.getItem('loans');
+            if (l) loans = JSON.parse(l);
+        }
+
+        function saveData() {
+            localStorage.setItem('trans', JSON.stringify(transactions));
+            localStorage.setItem('loans', JSON.stringify(loans));
+        }
+
+        function updateDate() {
+            const d = new Date();
+            const days = ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'];
+            const months = ['जनवरी', 'फरवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+            document.getElementById('dateDisplay').textContent = days[d.getDay()] + ', ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+        }
+
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(page + 'Page').classList.add('active');
+            event.target.closest('.nav-item').classList.add('active');
+            updateUI();
+        }
+
+        function selectType(type) {
+            currentType = type;
+            document.getElementById('incomeTab').className = type === 'income' ? 'type-tab active-income' : 'type-tab';
+            document.getElementById('expenseTab').className = type === 'expense' ? 'type-tab active-expense' : 'type-tab';
+        }
+
+        function addTransaction() {
+            const amt = parseFloat(document.getElementById('amount').value);
+            const cat = document.getElementById('category').value;
+            const note = document.getElementById('note').value;
+
+            if (!amt || amt <= 0) {
+                alert('कृपया सही राशि दर्ज करें!');
+                return;
+            }
+
+            transactions.unshift({
+                id: Date.now(),
+                type: currentType,
+                amount: amt,
+                category: cat,
+                note: note,
+                date: new Date().toISOString()
+            });
+
+            saveData();
+            document.getElementById('amount').value = '';
+            document.getElementById('note').value = '';
+            updateUI();
+            alert('✅ Saved!');
+        }
+
+        function addLoan() {
+            const name = document.getElementById('loanName').value;
+            const amt = parseFloat(document.getElementById('loanAmount').value);
+            const emi = parseFloat(document.getElementById('loanEmi').value) || 0;
+            const type = document.getElementById('loanType').value;
+
+            if (!name || !amt || amt <= 0) {
+                alert('कृपया सभी details भरें!');
+                return;
+            }
+
+            loans.unshift({
+                id: Date.now(),
+                name: name,
+                total: amt,
+                paid: 0,
+                emi: emi,
+                type: type
+            });
+
+            saveData();
+            document.getElementById('loanName').value = '';
+            document.getElementById('loanAmount').value = '';
+            document.getElementById('loanEmi').value = '';
+            updateUI();
+            alert('✅ Loan added!');
+        }
+
+        function payLoan(id) {
+            const amt = prompt('Enter payment amount:');
+            if (!amt) return;
+            const payment = parseFloat(amt);
+            if (!payment || payment <= 0) return;
+
+            const loan = loans.find(l => l.id === id);
+            if (loan) {
+                const rem = loan.total - loan.paid;
+                if (payment > rem) {
+                    alert('Amount exceeds remaining!');
+                    return;
+                }
+                loan.paid += payment;
+                saveData();
+                updateUI();
+            }
+        }
+
+        function deleteLoan(id) {
+            if (!confirm('Delete this loan?')) return;
+            loans = loans.filter(l => l.id !== id);
+            saveData();
+            updateUI();
+        }
+
+        function updateUI() {
+            const now = new Date();
+            let todayInc = 0, todayExp = 0;
+
+            transactions.forEach(t => {
+                const d = new Date(t.date);
+                if (d.toDateString() === now.toDateString()) {
+                    if (t.type === 'income') todayInc += t.amount;
+                    else todayExp += t.amount;
+                }
+            });
+
+            document.getElementById('todayIncome').textContent = '₹' + todayInc.toLocaleString('en-IN');
+            document.getElementById('todayExpense').textContent = '₹' + todayExp.toLocaleString('en-IN');
+
+            const recentHtml = transactions.slice(0, 5).map(t => {
+                const d = new Date(t.date);
+                return `<div class="list-item ${t.type}">
+                    <div class="list-header">
+                        <span class="list-title">${t.category}</span>
+                        <span class="list-amount ${t.type}">${t.type === 'income' ? '+' : '-'}₹${t.amount.toLocaleString('en-IN')}</span>
+                    </div>
+                    ${t.note ? `<div class="list-note">${t.note}</div>` : ''}
+                    <div class="list-date">${d.toLocaleString('hi-IN')}</div>
+                </div>`;
+            }).join('') || '<div class="empty"><div class="empty-icon">📝</div>No transactions</div>';
+            document.getElementById('recentList').innerHTML = recentHtml;
+
+            const historyHtml = transactions.map(t => {
+                const d = new Date(t.date);
+                return `<div class="list-item ${t.type}">
+                    <div class="list-header">
+                        <span class="list-title">${t.category}</span>
+                        <span class="list-amount ${t.type}">${t.type === 'income' ? '+' : '-'}₹${t.amount.toLocaleString('en-IN')}</span>
+                    </div>
+                    ${t.note ? `<div class="list-note">${t.note}</div>` : ''}
+                    <div class="list-date">${d.toLocaleString('hi-IN')}</div>
+                </div>`;
+            }).join('') || '<div class="empty"><div class="empty-icon">📝</div>No transactions</div>';
+            document.getElementById('historyList').innerHTML = historyHtml;
+
+            let giveHtml = '', receiveHtml = '', totalGive = 0, totalReceive = 0;
+
+            loans.forEach(l => {
+                const rem = l.total - l.paid;
+                const per = Math.round((l.paid / l.total) * 100);
+                const html = `<div class="loan-item">
+                    <div class="loan-header">
+                        <span class="loan-name">${l.name}</span>
+                        <div class="loan-actions">
+                            <button style="background: #3b82f6; color: white;" onclick="payLoan(${l.id})">Pay</button>
+                            <button style="background: #ef4444; color: white;" onclick="deleteLoan(${l.id})">Del</button>
+                        </div>
+                    </div>
+                    <div class="loan-details">
+                        <div class="loan-detail"><div class="loan-detail-label">Total</div><div class="loan-detail-value">₹${l.total.toLocaleString('en-IN')}</div></div>
+                        <div class="loan-detail"><div class="loan-detail-label">EMI</div><div class="loan-detail-value">₹${l.emi.toLocaleString('en-IN')}</div></div>
+                        <div class="loan-detail"><div class="loan-detail-label">Paid</div><div class="loan-detail-value">₹${l.paid.toLocaleString('en-IN')}</div></div>
+                        <div class="loan-detail"><div class="loan-detail-label">Remaining</div><div class="loan-detail-value">₹${rem.toLocaleString('en-IN')}</div></div>
+                    </div>
+                    <div class="progress-bar"><div class="progress-fill" style="width:${per}%">${per}%</div></div>
+                </div>`;
+
+                if (l.type === 'give') {
+                    giveHtml += html;
+                    totalGive += rem;
+                } else {
+                    receiveHtml += html;
+                    totalReceive += rem;
+                }
+            });
+
+            document.getElementById('giveList').innerHTML = giveHtml || '<div class="empty"><div class="empty-icon">💳</div>No loans</div>';
+            document.getElementById('receiveList').innerHTML = receiveHtml || '<div class="empty"><div class="empty-icon">💰</div>No loans</div>';
+            document.getElementById('totalGive').textContent = '₹' + totalGive.toLocaleString('en-IN');
+            document.getElementById('totalReceive').textContent = '₹' + totalReceive.toLocaleString('en-IN');
+            
+            const netBal = totalReceive - totalGive;
+            const netEl = document.getElementById('netBalance');
+            netEl.textContent = '₹' + Math.abs(netBal).toLocaleString('en-IN');
+            netEl.style.color = netBal >= 0 ? '#10b981' : '#ef4444';
+        }
+
+        function shareData() {
+            const msg = `💰 *Kharcha Tracker Report*\n\nTotal Transactions: ${transactions.length}\nTotal Loans: ${loans.length}\n\nCreated by Amol Patil`;
+            window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+        }
+
+        function clearData() {
+            if (!confirm('Clear all data?')) return;
+            if (!confirm('Are you sure?')) return;
+            transactions = [];
+            loans = [];
+            saveData();
+            updateUI();
+            alert('✅ Data cleared!');
+        }
+
+        init();
+        setInterval(updateDate, 60000);
+    </script>
+</body>
+</html>
